@@ -44,7 +44,7 @@ def enu_to_altaz_cartesian(east, north, up) -> CartesianRepresentation:
     )
 
 
-def compute(launchsite_gmaps=None):
+def compute(launch_location):
     # Posições do foguete estimadas a partir do mapa das distâncias e da representação dos
     # eventos durante a ascenção, disponíveis no Press Kit. Usando como coordenadas o
     # plano tangente local. Valores em forma de tuplas contendo:
@@ -76,15 +76,6 @@ def compute(launchsite_gmaps=None):
     # Momento da observação:
     obstime = Time("2025-12-23T01:02:00", scale="utc")
 
-    # Base de Alcântara:
-    if launchsite_gmaps:
-        launch_location = get_earth_location_from_gmaps_gps(launchsite_gmaps)
-    else:
-        launch_location = EarthLocation(
-            lat=-2.3825 * u.deg,
-            lon=-44.3831 * u.deg,
-            height=1. * u.m,
-        )
     # Posição Alt-Az no plano local à base de lançamento
     launch_altaz = AltAz(
         location=launch_location,

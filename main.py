@@ -77,16 +77,16 @@ def compute(launchsite_gmaps=None):
 
     # Base de Alcântara:
     if launchsite_gmaps:
-        alcantara_location = get_earth_location_from_gmaps_gps(launchsite_gmaps)
+        launch_location = get_earth_location_from_gmaps_gps(launchsite_gmaps)
     else:
-        alcantara_location = EarthLocation(
+        launch_location = EarthLocation(
             lat=-2.3825 * u.deg,
             lon=-44.3831 * u.deg,
             height=1. * u.m,
         )
     # Posição Alt-Az no plano local à base de lançamento
-    alcantara_altaz = AltAz(
-        location=alcantara_location,
+    launch_altaz = AltAz(
+        location=launch_location,
         obstime=obstime,
     )
 
@@ -129,7 +129,7 @@ def compute(launchsite_gmaps=None):
         pos_enu = enu_to_altaz_cartesian(east=rtp[1], north=rtp[2], up=rtp[3])
 
         # Converter posição do foguete no plano local em um frame Alt-Az
-        pos_local_altaz = alcantara_altaz.realize_frame(pos_enu)
+        pos_local_altaz = launch_altaz.realize_frame(pos_enu)
 
         # Converter posição do foguete em coordendas geocêntricas
         pos_local_ecef = pos_local_altaz.transform_to(ITRS(obstime=obstime))

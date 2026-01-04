@@ -10,6 +10,7 @@ from astropy.coordinates import (
 )
 from astropy.time import Time
 import numpy as np
+import argparse
 
 @dataclass
 class ReportEntry:
@@ -41,7 +42,7 @@ def enu_to_altaz_cartesian(east, north, up) -> CartesianRepresentation:
     )
 
 
-def compute():
+def compute(launchsite_gmaps=None):
     # Posições do foguete estimadas a partir do mapa das distâncias e da representação dos
     # eventos durante a ascenção, disponíveis no Press Kit. Usando como coordenadas o
     # plano tangente local. Valores em forma de tuplas contendo:
@@ -74,11 +75,14 @@ def compute():
     obstime = Time("2025-12-23T01:02:00", scale="utc")
 
     # Base de Alcântara:
-    alcantara_location = EarthLocation(
-        lat=-2.3825 * u.deg,
-        lon=-44.3831 * u.deg,
-        height=1. * u.m,
-    )
+    if launchsite_gmaps:
+        alcantara_location = get_earth_location_from_gmaps_gps(launchsite_gmaps)
+    else:
+        alcantara_location = EarthLocation(
+            lat=-2.3825 * u.deg,
+            lon=-44.3831 * u.deg,
+            height=1. * u.m,
+        )
     # Posição Alt-Az no plano local à base de lançamento
     alcantara_altaz = AltAz(
         location=alcantara_location,
@@ -191,7 +195,10 @@ def generate_stellarium_script(entries: [ReportEntry]) -> str:
     )
 
 def main():
-    print(generate_stellarium_script(compute()))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--launchsite-gmaps', type=str, help='GPS location for Alcantara launch site')
+    args = parser.parse_args()
+    print(generate_stellarium_script(compute(launchsite_gmaps=args.launchsite_gmaps)))
         #marker = f"{rtp[0]}({target_altaz_from_observer.distance.value:.0f}km)"
         #az = target_altaz_from_observer.az.to(u.deg)
         #alt = target_altaz_from_observer.alt.to(u.deg)

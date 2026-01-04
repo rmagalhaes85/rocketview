@@ -199,8 +199,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--launchsite-gmaps', type=str, required=True, help='GPS location for Alcantara launch site')
     args = parser.parse_args()
-    if not re.match(r"^-?\d+(\.\d+)?,-?\d+(\.\d+)?$", args.launchsite_gmaps):
-        parser.error("The --launchsite-gmaps parameter must consist of two decimal numbers separated by a comma")
+    if not re.match(r"^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$", args.launchsite_gmaps):
+        parser.error("The --launchsite-gmaps parameter must consist of two decimal numbers separated by a comma (spaces allowed)")
     print(generate_stellarium_script(compute(launchsite_gmaps=args.launchsite_gmaps)))
         #marker = f"{rtp[0]}({target_altaz_from_observer.distance.value:.0f}km)"
         #az = target_altaz_from_observer.az.to(u.deg)

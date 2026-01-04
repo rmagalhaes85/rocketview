@@ -12,6 +12,7 @@ from astropy.time import Time
 import numpy as np
 import argparse
 import re
+import json
 
 @dataclass
 class ReportEntry:
@@ -198,10 +199,26 @@ def generate_stellarium_script(entries: [ReportEntry]) -> str:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--launchsite-gmaps', type=str, required=True, help='GPS location for Alcantara launch site')
+    parser.add_argument('--output-type', type=str, choices=['json', 'stellarium'], default='json', help='Output format: "json" (default) or "stellarium"')
     args = parser.parse_args()
     if not re.match(r"^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$", args.launchsite_gmaps):
         parser.error("The --launchsite-gmaps parameter must consist of two decimal numbers separated by a comma (spaces allowed)")
-    print(generate_stellarium_script(compute(launchsite_gmaps=args.launchsite_gmaps)))
+    launch_location = get_earth_location_from_gmaps_gps(args.launchsite_gmaps)
+    computation = compute(launch_location=launch_location)
+    if args.output_type == "json":
+        print(json.dumps([
+            {
+                "time": e.time,
+                "distance_km": float(e.distance.to(u.km).value),
+                "az_deg": float(e.az.to(u.deg).value),
+                "alt_deg": float(e.alt.to(u.deg).value),
+                "binoc_visible": bool(e.binoc_visible),
+                "naked_eye_visible": bool(e.naked_eye_visible),
+            }
+            for e in computation
+        ], indent=2))
+    elif args.output_type == "stellarium":
+        print(generate_stellarium_script(computation))
         #marker = f"{rtp[0]}({target_altaz_from_observer.distance.value:.0f}km)"
         #az = target_altaz_from_observer.az.to(u.deg)
         #alt = target_altaz_from_observer.alt.to(u.deg)

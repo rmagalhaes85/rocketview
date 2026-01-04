@@ -24,7 +24,7 @@ class ReportEntry:
 
 
 def get_earth_location_from_gmaps_gps(gps_loc: str, height: float = 1) -> EarthLocation:
-    lat, lon = map(lambda x: float(x), gps_loc.split[","])
+    lat, lon = map(lambda x: float(x), gps_loc.split(","))
     return EarthLocation(
         lat=lat * u.deg,
         lon=lon * u.deg,
